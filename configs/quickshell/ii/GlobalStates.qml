@@ -32,32 +32,15 @@ Singleton {
         animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
     }
 
-    // When user is not reluctant while pressing super, they probably don't need to see workspace numbers
-    onSuperReleaseMightTriggerChanged: {
-        workspaceShowNumbersTimer.stop()
-    }
-
-    Timer {
-        id: workspaceShowNumbersTimer
-        interval: Config.options.bar.workspaces.showNumberDelay
-        repeat: false
-        onTriggered: {
-            workspaceShowNumbers = true
-        }
-    }
-
     GlobalShortcut {
         name: "workspaceNumber"
         description: "Hold to show workspace numbers, release to show icons"
 
         onPressed: {
             root.superDown = true
-            workspaceShowNumbersTimer.start()
         }
         onReleased: {
             root.superDown = false
-            workspaceShowNumbersTimer.stop()
-            workspaceShowNumbers = false
         }
     }
 
@@ -72,18 +55,4 @@ Singleton {
             screenZoom = Math.max(screenZoom - 0.4, 1)
         } 
 	}
-
-    IpcHandler {
-        target: "theme"
-
-        function dark() {
-            const wallpaper = Config.options.background.wallpaperPath || `${Quickshell.env("HOME")}/Pictures/Wallpapers/konachan_random_image.png`
-            Quickshell.execDetached(["bash", `${Quickshell.env("HOME")}/.config/quickshell/scripts/colors/switchwall-wrapper.sh`, wallpaper, "--mode", "dark"])
-        }
-
-        function light() {
-            const wallpaper = Config.options.background.wallpaperPath || `${Quickshell.env("HOME")}/Pictures/Wallpapers/konachan_random_image.png`
-            Quickshell.execDetached(["bash", `${Quickshell.env("HOME")}/.config/quickshell/scripts/colors/switchwall-wrapper.sh`, wallpaper, "--mode", "light"])
-        }
-    }
 }
