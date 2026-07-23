@@ -205,6 +205,16 @@ Singleton {
             "--sample-rate=" + rate
         ]
 
+        // Pass explicit audio device names from the Audio service (tracks sidebar selection)
+        var sourceName = Audio.source?.name ?? ""
+        var sinkName = Audio.sink?.name ?? ""
+        if (sourceName) {
+            cmdParts.push("--audio-source=" + sourceName)
+        }
+        if (sinkName) {
+            cmdParts.push("--audio-sink=" + sinkName)
+        }
+
         // Add backend-specific credentials/config
         if (root.voiceBackend === "nova-sonic") {
             cmdParts.push("--region=" + (Config.options.dictation.awsRegion || "us-west-2"))
@@ -691,6 +701,7 @@ Singleton {
         // Persistent playback pipeline: reads base64 lines from stdin,
         // decodes each line to raw PCM, feeds into pw-play.
         // Uses Python for reliable streaming base64 decode (handles partial lines, flush).
+        var sinkTarget = Audio.sink?.name ?? "@DEFAULT_SINK@"
         playbackProcess.command = ["bash", "-c",
             "python3 -c \""
             + "import sys, base64\\n"
@@ -699,7 +710,7 @@ Singleton {
             + "    if chunk:\\n"
             + "        sys.stdout.buffer.write(base64.b64decode(chunk))\\n"
             + "        sys.stdout.buffer.flush()\\n"
-            + "\" | pw-play --format=s16 --rate=" + rate + " --channels=1 -"
+            + "\" | pw-play --target=" + sinkTarget + " --format=s16 --rate=" + rate + " --channels=1 -"
         ]
         playbackProcess.stdinEnabled = true
         playbackProcess.running = true
